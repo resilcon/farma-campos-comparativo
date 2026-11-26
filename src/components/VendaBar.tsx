@@ -1,10 +1,12 @@
 import { motion } from 'motion/react';
 import clsx from 'clsx';
-import { Eraser, Pill, Sparkles, Tag } from 'lucide-react';
+import { Eraser, Package, Pill, Sparkles, Tag } from 'lucide-react';
 import NumField from './NumField';
 import { PRODUTOS, type Produto, type VendaEntrada } from '../lib/engine';
 
 type Props = {
+  nome: string;
+  onNome: (n: string) => void;
   produto: Produto;
   venda: VendaEntrada;
   onProduto: (p: Produto) => void;
@@ -24,7 +26,7 @@ function Linha({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-export default function VendaBar({ produto, venda, onProduto, onVenda, onLimpar }: Props) {
+export default function VendaBar({ nome, onNome, produto, venda, onProduto, onVenda, onLimpar }: Props) {
   return (
     <motion.aside
       initial={{ opacity: 0, x: -24 }}
@@ -32,8 +34,22 @@ export default function VendaBar({ produto, venda, onProduto, onVenda, onLimpar 
       transition={{ duration: 0.7, ease }}
       className="card p-4 shadow-[0_2px_4px_rgb(3_50_60/0.05),0_20px_44px_-18px_rgb(3_50_60/0.35)] lg:sticky lg:top-4"
     >
+      <label className="block">
+        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-teal-700">
+          <Package size={13} /> Nome do produto
+        </span>
+        <input
+          type="text"
+          value={nome}
+          maxLength={80}
+          onChange={(ev) => onNome(ev.target.value)}
+          placeholder="Ex.: Dipirona 500 mg"
+          className="field mt-2 w-full px-3 py-2 text-[13px] font-semibold text-teal-900 placeholder:font-normal placeholder:text-stone-brand/60"
+        />
+      </label>
+
       {/* preço de venda em destaque */}
-      <div className="rounded-xl border border-coral-200 bg-coral-50 p-3">
+      <div className="mt-4 rounded-xl border border-coral-200 bg-coral-50 p-3">
         <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-coral-700">
           <Tag size={13} /> Preço de venda
         </p>

@@ -59,13 +59,19 @@ export default function Relatorio({ e, r }: { e: Entrada; r: Resultado }) {
         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-coral-600">Relatório</p>
         <h1 className="mt-0.5 font-display text-2xl font-semibold text-teal-900">Comparativo de Compras</h1>
         <p className="mt-0.5 text-sm text-stone-brand">Compra fora do estado × compra em São Paulo · valores por unidade</p>
+        {e.nome.trim() && (
+          <p className="mt-2 text-base font-semibold text-coral-600">
+            <span className="mr-2 text-[10px] font-bold uppercase tracking-[0.16em] text-teal-700">Produto</span>
+            {e.nome.trim()}
+          </p>
+        )}
       </div>
 
       {/* parâmetros */}
       <div className="mt-4 grid grid-cols-4 gap-2">
         {[
           ['Data', data],
-          ['Produto', e.produto === 'Perfumaria-Outros' ? 'Perfumaria / Outros' : e.produto],
+          ['Tipo de produto', e.produto === 'Perfumaria-Outros' ? 'Perfumaria / Outros' : e.produto],
           ['Preço de venda', brl(e.venda.preco)],
           ['Impostos da venda', `ICMS ${pct(e.venda.icms)} · PIS/COFINS ${pct(e.venda.pisCofins)}`],
         ].map(([k, v]) => (

@@ -29,6 +29,7 @@ export default function App() {
         ...(patch.cbs !== undefined ? { cbs: patch.cbs } : {}),
       },
     }));
+  const setNome = (nome: string) => setE((x) => ({ ...x, nome }));
   const limpar = () => setE((x) => limparLancamentos(x));
 
   return (
@@ -63,7 +64,7 @@ export default function App() {
           <p className="mt-2 text-sm text-stone-brand">Compra fora do estado × compra em São Paulo · valores por unidade</p>
         </div>
         <main className="relative mx-auto grid max-w-[1180px] gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[17.5rem_1fr] lg:items-start">
-          <VendaBar produto={e.produto} venda={e.venda} onProduto={setProduto} onVenda={setVenda} onLimpar={limpar} />
+          <VendaBar nome={e.nome} onNome={setNome} produto={e.produto} venda={e.venda} onProduto={setProduto} onVenda={setVenda} onLimpar={limpar} />
 
           <div className="min-w-0 space-y-4">
             <Verdict r={r} />

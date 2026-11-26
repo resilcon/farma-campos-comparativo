@@ -24,6 +24,7 @@ export interface VendaEntrada {
 }
 
 export interface Entrada {
+  nome: string; // nome livre do produto (só identificação, não entra no cálculo)
   produto: Produto;
   fora: CompraEntrada;
   sp: CompraEntrada;
@@ -67,6 +68,7 @@ export function pisCofinsDoProduto(p: Produto): number {
 export function aplicarProduto(e: Entrada, produto: Produto): Entrada {
   const pc = pisCofinsDoProduto(produto);
   return {
+    nome: e.nome,
     produto,
     fora: { ...e.fora, pisCofins: pc },
     sp: { ...e.sp, pisCofins: pc },
@@ -76,6 +78,7 @@ export function aplicarProduto(e: Entrada, produto: Produto): Entrada {
 
 /** Valores de abertura = células da planilha (que está com 9,25%), por isso abre em Perfumaria-Outros. */
 export const ENTRADA_INICIAL: Entrada = {
+  nome: '',
   produto: 'Perfumaria-Outros',
   fora: { preco: 6.05, icms: 0.12, pisCofins: PIS_COFINS_PADRAO, cbs: 0, ibs: 0 },
   sp: { preco: 6.95, icms: 0.18, pisCofins: PIS_COFINS_PADRAO, cbs: 0, ibs: 0 },
@@ -85,7 +88,7 @@ export const ENTRADA_INICIAL: Entrada = {
 /** Botão "Limpar": zera preços de compra e de venda e todas as alíquotas de compra; mantém as alíquotas da venda e o produto. */
 export function limparLancamentos(e: Entrada): Entrada {
   const zera = (c: CompraEntrada): CompraEntrada => ({ preco: 0, icms: 0, pisCofins: 0, cbs: 0, ibs: 0 });
-  return { produto: e.produto, fora: zera(e.fora), sp: zera(e.sp), venda: { ...e.venda, preco: 0 } };
+  return { nome: '', produto: e.produto, fora: zera(e.fora), sp: zera(e.sp), venda: { ...e.venda, preco: 0 } };
 }
 
 export function calcularLado(c: CompraEntrada, v: VendaEntrada): Lado {
