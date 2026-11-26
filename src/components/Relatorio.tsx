@@ -136,7 +136,7 @@ export default function Relatorio({ e, r }: { e: Entrada; r: Resultado }) {
           <Linha label="CBS" a={f.aPagarCbs === 0 ? '—' : dec(f.aPagarCbs)} b={s.aPagarCbs === 0 ? '—' : dec(s.aPagarCbs)} />
           <Linha label="Total de impostos" a={brl(f.aPagarTotal)} b={brl(s.aPagarTotal)} forte />
 
-          <Secao>DRE</Secao>
+          <Secao>Fluxo de caixa</Secao>
           <Linha label="Receita" a={brl(f.receita)} b={brl(s.receita)} />
           <Linha label="(−) Impostos s/ venda" a={brl(f.impostos)} b={brl(s.impostos)} neg />
           <Linha label="(−) Fornecedor" a={brl(f.custoNeg)} b={brl(s.custoNeg)} neg />

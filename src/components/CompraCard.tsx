@@ -86,7 +86,7 @@ export default function CompraCard({ origem, entrada, lado, vencedor, onChange, 
         <Linha {...d()} label="CBS (venda − compra)" valor={lado.aPagarCbs === 0 ? '—' : dec(lado.aPagarCbs)} />
         <Linha {...d()}label="Total" valor={brl(lado.aPagarTotal)} forte />
 
-        <Secao>DRE</Secao>
+        <Secao>Fluxo de caixa</Secao>
         <Linha {...d()}label="Receita" valor={brl(lado.receita)} />
         <Linha {...d()}label="(−) Impostos s/ venda" valor={brl(lado.impostos)} tom="neg" />
         <Linha {...d()}label="(−) Fornecedor" valor={brl(lado.custoNeg)} tom="neg" />
