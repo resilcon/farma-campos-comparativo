@@ -34,32 +34,7 @@ export default function VendaBar({ nome, onNome, produto, venda, onProduto, onVe
       transition={{ duration: 0.7, ease }}
       className="card p-4 shadow-[0_2px_4px_rgb(3_50_60/0.05),0_20px_44px_-18px_rgb(3_50_60/0.35)] lg:sticky lg:top-4"
     >
-      <label className="block">
-        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-teal-700">
-          <Package size={13} /> Nome do produto
-        </span>
-        <input
-          type="text"
-          value={nome}
-          maxLength={80}
-          onChange={(ev) => onNome(ev.target.value)}
-          placeholder="Ex.: Dipirona 500 mg"
-          className="field mt-2 w-full px-3 py-2 text-[13px] font-semibold text-teal-900 placeholder:font-normal placeholder:text-stone-brand/60"
-        />
-      </label>
-
-      {/* preço de venda em destaque */}
-      <div className="mt-4 rounded-xl border border-coral-200 bg-coral-50 p-3">
-        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-coral-700">
-          <Tag size={13} /> Preço de venda
-        </p>
-        <div className="mt-2">
-          <NumField grande kind="brl" label="Preço de venda" value={venda.preco} onChange={(n) => onVenda({ preco: n })} />
-        </div>
-        <p className="mt-1.5 text-[11px] text-stone-brand">Vale para as duas compras.</p>
-      </div>
-
-      <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.18em] text-teal-700">Produto</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-teal-700">Produto</p>
       <div role="radiogroup" aria-label="Tipo de produto" className="relative mt-2 grid grid-cols-2 gap-1 rounded-xl bg-teal-50 p-1 lg:grid-cols-1">
         {PRODUTOS.map((p) => {
           const Icon = ICONE[p];
@@ -96,6 +71,31 @@ export default function VendaBar({ nome, onNome, produto, venda, onProduto, onVe
       >
         {produto === 'Medicamento' ? 'PIS/COFINS zerado (compra e venda). Dá para editar.' : 'PIS/COFINS em 9,25%. Dá para editar.'}
       </motion.p>
+
+      <label className="mt-4 block">
+        <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-teal-700">
+          <Package size={13} /> Nome do produto
+        </span>
+        <input
+          type="text"
+          value={nome}
+          maxLength={80}
+          onChange={(ev) => onNome(ev.target.value)}
+          placeholder="Ex.: Dipirona 500 mg"
+          className="field mt-2 w-full px-3 py-2 text-[13px] font-semibold text-teal-900 placeholder:font-normal placeholder:text-stone-brand/60"
+        />
+      </label>
+
+      {/* preço de venda em destaque */}
+      <div className="mt-4 rounded-xl border border-coral-200 bg-coral-50 p-3">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-coral-700">
+          <Tag size={13} /> Preço de venda
+        </p>
+        <div className="mt-2">
+          <NumField grande kind="brl" label="Preço de venda" value={venda.preco} onChange={(n) => onVenda({ preco: n })} />
+        </div>
+        <p className="mt-1.5 text-[11px] text-stone-brand">Vale para as duas compras.</p>
+      </div>
 
       <div className="my-3.5 h-px bg-teal-900/10" />
 
