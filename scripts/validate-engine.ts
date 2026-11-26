@@ -1,4 +1,4 @@
-// Valida o motor contra a planilha "Comparativo_de_Compras_corrigido.xlsx" (aba Planilha1).
+// Valida o motor contra a planilha "Comparativo_de_Compras_corrigido - V-3.xlsx" (aba Planilha1).
 // Os valores esperados abaixo são os valores calculados que o Excel guardou nas células (data_only).
 import { calcular, calcularLado, aplicarProduto, limparLancamentos, ENTRADA_INICIAL } from '../src/lib/engine.ts';
 import { brl, dec, parseNum } from '../src/lib/format.ts';
@@ -18,9 +18,9 @@ const igual = (nome: string, a: unknown, b: unknown) => {
 const r = calcular(ENTRADA_INICIAL);
 const esperado = {
   fora: { icmsCompra: 0.726, pisCofinsCompra: 0.49246999999999996, cbsCompra: 0, custo: 4.83153, icmsVenda: 1.53, pisCofinsVenda: 0.644725, cbsVenda: 0,
-    aPagarIcms: 0.804, aPagarPisCofins: 0.15225500000000003, aPagarCbs: 0, aPagarTotal: 0.9562550000000001, impostos: -2.174725, custoNeg: -6.05, margem: 0.2752749999999997 },
+    aPagarIcms: 0.804, aPagarPisCofins: 0.15225500000000003, aPagarCbs: 0, aPagarTotal: 0.9562550000000001, impostos: -0.9562550000000001, custoNeg: -6.05, margem: 1.4937449999999997 },
   sp: { icmsCompra: 1.251, pisCofinsCompra: 0.5271575, cbsCompra: 0, custo: 5.1718425, icmsVenda: 1.53, pisCofinsVenda: 0.644725, cbsVenda: 0,
-    aPagarIcms: 0.27900000000000014, aPagarPisCofins: 0.11756750000000005, aPagarCbs: 0, aPagarTotal: 0.3965675000000002, impostos: -2.174725, custoNeg: -6.95, margem: -0.6247250000000006 },
+    aPagarIcms: 0.27900000000000014, aPagarPisCofins: 0.11756750000000005, aPagarCbs: 0, aPagarTotal: 0.3965675000000002, impostos: -0.3965675000000002, custoNeg: -6.95, margem: 1.1534325 },
 };
 for (const lado of ['fora', 'sp'] as const) {
   for (const [campo, v] of Object.entries(esperado[lado])) eq(`${lado}.${campo}`, (r[lado] as Record<string, number>)[campo], v as number);
@@ -31,10 +31,11 @@ igual('melhor compra (D30)', r.melhor, 'fora');
 // --- 2. o que a planilha exibe (2 casas) ---
 igual('fora custo líquido exibido', dec(r.fora.custo), '4,83');
 igual('fora impostos a pagar exibido', dec(r.fora.aPagarTotal), '0,96');
-igual('fora margem exibida', dec(r.fora.margem), '0,28');
+igual('fora margem exibida', dec(r.fora.margem), '1,49');
 igual('SP custo líquido exibido', dec(r.sp.custo), '5,17');
 igual('SP impostos a pagar exibido', dec(r.sp.aPagarTotal), '0,40');
-igual('SP margem exibida', dec(r.sp.margem), '-0,62');
+igual('SP margem exibida', dec(r.sp.margem), '1,15');
+eq('ponto de equilíbrio (D32)', r.equilibrio ?? NaN, 6.492682926829267);
 igual('moeda', brl(8.5).replace(/\s/g, ' '), 'R$ 8,50');
 
 // --- 3. regras de negócio ---
@@ -46,11 +47,11 @@ eq('Medicamento: PIS/COFINS venda', med.venda.pisCofins, 0);
 const rm = calcular(med);
 eq('Medicamento: custo líquido fora = 6,05 - ICMS', rm.fora.custo, 6.05 - 6.05 * 0.12);
 eq('Medicamento: a pagar PIS/COFINS fora = 0', rm.fora.aPagarPisCofins, 0);
-eq('Medicamento: margem fora = 8,50 - ICMS venda - 6,05', rm.fora.margem, 8.5 - 8.5 * 0.18 - 6.05);
+eq('Medicamento: margem fora = 8,50 - ICMS a pagar - 6,05', rm.fora.margem, 8.5 - (8.5 * 0.18 - 6.05 * 0.12) - 6.05);
 const perf = aplicarProduto(med, 'Perfumaria-Outros');
 eq('Perfumaria: PIS/COFINS volta a 9,25% (compra)', perf.fora.pisCofins, 0.0925);
 eq('Perfumaria: PIS/COFINS volta a 9,25% (venda)', perf.venda.pisCofins, 0.0925);
-eq('Perfumaria: margem fora idêntica à planilha', calcular(perf).fora.margem, 0.2752749999999997);
+eq('Perfumaria: margem fora idêntica à planilha', calcular(perf).fora.margem, 1.4937449999999997);
 igual('troca de produto mantém o nome', aplicarProduto({ ...ENTRADA_INICIAL, nome: 'X' }, 'Medicamento').nome, 'X');
 // 3b. percentuais continuam editáveis depois da troca de produto (PIS/COFINS sobre preço sem ICMS)
 const edit = { ...med, fora: { ...med.fora, pisCofins: 0.0165 } };
@@ -70,7 +71,7 @@ eq('CBS a pagar = venda - compra (E20)', cbs.fora.aPagarCbs, 8.5 * 0.088 - 6.05 
 eq('IBS venda = 8,50 x 17%', cbs.fora.ibsVenda, 8.5 * 0.17);
 eq('IBS a pagar = venda - compra', cbs.fora.aPagarIbs, 8.5 * 0.17 - 6.05 * 0.17);
 eq('custo líquido desconta CBS e IBS da compra', cbs.fora.custo, r.fora.custo - 6.05 * 0.088 - 6.05 * 0.17);
-eq('fluxo de caixa: impostos s/ venda incluem CBS e IBS', cbs.fora.impostos, r.fora.impostos - 8.5 * 0.088 - 8.5 * 0.17);
+eq('DRE: impostos = a pagar (E25 = -E21), com CBS e IBS', cbs.fora.impostos, -cbs.fora.aPagarTotal);
 eq('venda sem CBS/IBS: a pagar 0', r.sp.aPagarIbs + r.sp.aPagarCbs, 0);
 
 // 3d2. botão Limpar: zera preços e alíquotas de compra, mantém alíquotas da venda e o produto
@@ -93,7 +94,10 @@ eq('empate: vantagem 0', mesmo.vantagem, 0);
 const spVence = calcular({ ...ENTRADA_INICIAL, sp: { ...ENTRADA_INICIAL.sp, preco: 5 } });
 igual('SP mais barato vence', spVence.melhor, 'sp');
 igual('vantagem positiva quando SP vence', spVence.vantagem > 0, true);
-eq('vantagem fora na abertura = 0,275275 - (-0,624725)', r.vantagem, 0.2752749999999997 + 0.6247250000000006);
+eq('vantagem fora na abertura', r.vantagem, 1.4937449999999997 - 1.1534325);
+const sp1 = { ...ENTRADA_INICIAL, sp: { ...ENTRADA_INICIAL.sp, preco: r.equilibrio ?? 0 } };
+eq('com SP no ponto de equilíbrio, os custos se igualam', calcular(sp1).sp.custo, r.fora.custo);
+igual('equilíbrio sem alíquotas válidas', calcular({ ...ENTRADA_INICIAL, sp: { ...ENTRADA_INICIAL.sp, icms: 1 } }).equilibrio, null);
 
 // 3f. calcularLado é a mesma conta do calcular
 eq('calcularLado = calcular.fora', calcularLado(ENTRADA_INICIAL.fora, ENTRADA_INICIAL.venda).margem, r.fora.margem);

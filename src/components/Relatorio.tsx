@@ -95,6 +95,9 @@ export default function Relatorio({ e, r }: { e: Entrada; r: Resultado }) {
         <p className="mt-1 text-[11px] text-teal-100">
           {empate ? 'Margens iguais nas duas compras.' : `${brl(r.vantagem)} a mais por unidade que a ${outro.toLowerCase()} (${pct(r.vantagemPct, 1)}).`}
         </p>
+        <p className="mt-1 text-[11px] text-teal-100">
+          Ponto de equilíbrio: {r.equilibrio === null ? '—' : brl(r.equilibrio)} (preço de compra em São Paulo que iguala o custo da compra fora do estado).
+        </p>
       </div>
 
       {/* tabela comparativa */}
@@ -117,7 +120,7 @@ export default function Relatorio({ e, r }: { e: Entrada; r: Resultado }) {
           <Linha label="(−) PIS/COFINS" a={dec(f.pisCofinsCompra)} b={dec(s.pisCofinsCompra)} sub={[pct(e.fora.pisCofins), pct(e.sp.pisCofins)]} />
           <Linha label="IBS" a={f.ibsCompra === 0 ? '—' : dec(f.ibsCompra)} b={s.ibsCompra === 0 ? '—' : dec(s.ibsCompra)} sub={[pct(e.fora.ibs), pct(e.sp.ibs)]} />
           <Linha label="CBS" a={f.cbsCompra === 0 ? '—' : dec(f.cbsCompra)} b={s.cbsCompra === 0 ? '—' : dec(s.cbsCompra)} sub={[pct(e.fora.cbs), pct(e.sp.cbs)]} />
-          <Linha label="Custo líquido" a={brl(f.custo)} b={brl(s.custo)} forte />
+          <Linha label="Custo" a={brl(f.custo)} b={brl(s.custo)} forte />
 
           <Secao>Venda</Secao>
           <Linha label="Preço de venda" a={brl(e.venda.preco)} b={brl(e.venda.preco)} forte />
@@ -133,10 +136,10 @@ export default function Relatorio({ e, r }: { e: Entrada; r: Resultado }) {
           <Linha label="CBS" a={f.aPagarCbs === 0 ? '—' : dec(f.aPagarCbs)} b={s.aPagarCbs === 0 ? '—' : dec(s.aPagarCbs)} />
           <Linha label="Total de impostos" a={brl(f.aPagarTotal)} b={brl(s.aPagarTotal)} forte />
 
-          <Secao>Fluxo de caixa</Secao>
+          <Secao>DRE</Secao>
           <Linha label="Receita" a={brl(f.receita)} b={brl(s.receita)} />
           <Linha label="(−) Impostos s/ venda" a={brl(f.impostos)} b={brl(s.impostos)} neg />
-          <Linha label="(−) Custo líquido" a={brl(f.custoNeg)} b={brl(s.custoNeg)} neg />
+          <Linha label="(−) Fornecedor" a={brl(f.custoNeg)} b={brl(s.custoNeg)} neg />
           <Linha label="Margem bruta" a={brl(f.margem)} b={brl(s.margem)} forte />
         </tbody>
       </table>

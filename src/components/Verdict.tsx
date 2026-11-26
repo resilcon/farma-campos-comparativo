@@ -61,7 +61,14 @@ export default function Verdict({ r }: { r: Resultado }) {
                 {!empate && <span className="ml-1.5 text-sm font-semibold text-teal-100">({pct(r.vantagemPct, 1)})</span>}
               </p>
             </div>
+            <div title="Preço de compra em São Paulo que deixa o custo igual ao da compra fora do estado">
+              <p className="text-[11px] text-teal-200">Ponto de equilíbrio</p>
+              <p className="font-display text-2xl font-semibold leading-tight">
+                {r.equilibrio === null ? '—' : <AnimatedNumber value={r.equilibrio} format={brl} />}
+              </p>
+            </div>
           </div>
+          <p className="mt-1.5 text-[11px] text-teal-200">Equilíbrio: preço em São Paulo que iguala o custo da compra fora do estado.</p>
           {empate && <p className="mt-2 text-[11px] text-teal-200">Margens iguais: no empate, a indicação é São Paulo.</p>}
         </div>
 

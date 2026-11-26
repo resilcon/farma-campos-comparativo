@@ -47,8 +47,8 @@ export interface Lado {
   aPagarIbs: number; // igual ao CBS (venda - compra)
   aPagarTotal: number; // E21 = SUM(E18:E20) + IBS
   receita: number; // E24
-  impostos: number; // E25 = -(E13+E14+E15): impostos sobre a venda
-  custoNeg: number; // E26 = E5*-1: preço de compra
+  impostos: number; // E25 = -E21: impostos a pagar
+  custoNeg: number; // E26 = E5*-1: fornecedor (preço de compra)
   margem: number; // E27 = SUM(E24:E26)
 }
 
@@ -58,6 +58,8 @@ export interface Resultado {
   melhor: Origem; // D30 = IF(E27>I27, fora, SP): empate fica com São Paulo
   vantagem: number; // margem do melhor - margem do outro (>= 0)
   vantagemPct: number; // vantagem sobre a margem da compra perdedora
+  /** D32: preço de compra em São Paulo que iguala o custo líquido da compra fora do estado (null se não existir). */
+  equilibrio: number | null;
 }
 
 export const PIS_COFINS_PADRAO = 0.0925;
@@ -114,9 +116,9 @@ export function calcularLado(c: CompraEntrada, v: VendaEntrada): Lado {
   const aPagarIbs = ibsVenda - ibsCompra;
   const aPagarTotal = aPagarIcms + aPagarPisCofins + aPagarCbs + aPagarIbs;
 
-  // Fluxo de caixa (E24:E27): receita - impostos sobre a venda - preço de compra
+  // DRE (E24:E27): receita - impostos a pagar (E25 = -E21) - fornecedor (preço de compra, E26)
   const receita = v.preco;
-  const impostos = -(icmsVenda + pisCofinsVenda + cbsVenda + ibsVenda);
+  const impostos = -aPagarTotal;
   const custoNeg = -c.preco;
   const margem = receita + impostos + custoNeg;
 
@@ -135,5 +137,8 @@ export function calcular(e: Entrada): Resultado {
   const [a, b] = melhor === 'fora' ? [fora, sp] : [sp, fora];
   const vantagem = a.margem - b.margem;
   const vantagemPct = b.margem !== 0 ? vantagem / Math.abs(b.margem) : 0;
-  return { fora, sp, melhor, vantagem, vantagemPct };
+  // D32 = E9/(1-H6-(1-H6)*H7-H8); o IBS entra junto com o CBS
+  const fator = 1 - e.sp.icms - (1 - e.sp.icms) * e.sp.pisCofins - e.sp.cbs - e.sp.ibs;
+  const equilibrio = fator > 0 ? fora.custo / fator : null;
+  return { fora, sp, melhor, vantagem, vantagemPct, equilibrio };
 }

@@ -74,7 +74,7 @@ export default function CompraCard({ origem, entrada, lado, vencedor, onChange, 
         <Linha {...d()} label="IBS" campo={<NumField kind="pct" label={`IBS, ${rotulo}`} value={entrada.ibs} onChange={(n) => onChange({ ibs: n })} />} valor={lado.ibsCompra === 0 ? '—' : dec(lado.ibsCompra)} />
         <Linha {...d()} label="CBS" campo={<NumField kind="pct" label={`CBS, ${rotulo}`} value={entrada.cbs} onChange={(n) => onChange({ cbs: n })} />} valor={lado.cbsCompra === 0 ? '—' : dec(lado.cbsCompra)} />
         <div className="mt-1 flex items-center justify-between rounded-lg bg-teal-50 px-2.5 py-1.5 shadow-[inset_0_0_0_1px_rgb(15_138_162/0.12)]">
-          <span className="text-[13px] font-bold text-teal-900">Custo líquido</span>
+          <span className="text-[13px] font-bold text-teal-900">CUSTO</span>
           <span className="font-display text-base font-semibold text-teal-900"><AnimatedNumber value={lado.custo} format={brl} /></span>
         </div>
         <p className="mt-1 text-[11px] text-stone-brand">ICMS, PIS/COFINS, IBS e CBS da compra viram crédito e reduzem o custo.</p>
@@ -86,10 +86,10 @@ export default function CompraCard({ origem, entrada, lado, vencedor, onChange, 
         <Linha {...d()} label="CBS (venda − compra)" valor={lado.aPagarCbs === 0 ? '—' : dec(lado.aPagarCbs)} />
         <Linha {...d()}label="Total" valor={brl(lado.aPagarTotal)} forte />
 
-        <Secao>Fluxo de caixa</Secao>
+        <Secao>DRE</Secao>
         <Linha {...d()}label="Receita" valor={brl(lado.receita)} />
         <Linha {...d()}label="(−) Impostos s/ venda" valor={brl(lado.impostos)} tom="neg" />
-        <Linha {...d()}label="(−) Custo líquido" valor={brl(lado.custoNeg)} tom="neg" />
+        <Linha {...d()}label="(−) Fornecedor" valor={brl(lado.custoNeg)} tom="neg" />
 
         {/* barra: para onde vai cada real da receita */}
         <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-teal-50" aria-hidden>
