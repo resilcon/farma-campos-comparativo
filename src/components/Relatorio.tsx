@@ -34,8 +34,8 @@ function Barra({ l }: { l: Lado }) {
   const p = (v: number) => `${Math.max(0, Math.min(100, (v / (l.receita || 1)) * 100))}%`;
   return (
     <div className="flex h-2.5 overflow-hidden rounded-full bg-teal-50">
-      <i className="block bg-teal-200" style={{ width: p(l.custo) }} />
-      <i className="block bg-coral-400" style={{ width: p(l.aPagarTotal) }} />
+      <i className="block bg-teal-200" style={{ width: p(-l.custoNeg) }} />
+      <i className="block bg-coral-400" style={{ width: p(-l.impostos) }} />
       <i className="block bg-teal-600" style={{ width: p(l.margem) }} />
     </div>
   );
@@ -115,9 +115,9 @@ export default function Relatorio({ e, r }: { e: Entrada; r: Resultado }) {
           <Linha label="Preço de compra" a={brl(e.fora.preco)} b={brl(e.sp.preco)} forte />
           <Linha label="(−) ICMS" a={dec(f.icmsCompra)} b={dec(s.icmsCompra)} sub={[pct(e.fora.icms), pct(e.sp.icms)]} />
           <Linha label="(−) PIS/COFINS" a={dec(f.pisCofinsCompra)} b={dec(s.pisCofinsCompra)} sub={[pct(e.fora.pisCofins), pct(e.sp.pisCofins)]} />
-          <Linha label="IBS (não gera crédito)" a="—" b="—" sub={[pct(e.fora.ibs), pct(e.sp.ibs)]} />
-          <Linha label="CBS (não gera crédito)" a="—" b="—" sub={[pct(e.fora.cbs), pct(e.sp.cbs)]} />
-          <Linha label="Custo" a={brl(f.custo)} b={brl(s.custo)} forte />
+          <Linha label="IBS" a={f.ibsCompra === 0 ? '—' : dec(f.ibsCompra)} b={s.ibsCompra === 0 ? '—' : dec(s.ibsCompra)} sub={[pct(e.fora.ibs), pct(e.sp.ibs)]} />
+          <Linha label="CBS" a={f.cbsCompra === 0 ? '—' : dec(f.cbsCompra)} b={s.cbsCompra === 0 ? '—' : dec(s.cbsCompra)} sub={[pct(e.fora.cbs), pct(e.sp.cbs)]} />
+          <Linha label="Custo líquido" a={brl(f.custo)} b={brl(s.custo)} forte />
 
           <Secao>Venda</Secao>
           <Linha label="Preço de venda" a={brl(e.venda.preco)} b={brl(e.venda.preco)} forte />
@@ -133,10 +133,10 @@ export default function Relatorio({ e, r }: { e: Entrada; r: Resultado }) {
           <Linha label="CBS" a={f.aPagarCbs === 0 ? '—' : dec(f.aPagarCbs)} b={s.aPagarCbs === 0 ? '—' : dec(s.aPagarCbs)} />
           <Linha label="Total de impostos" a={brl(f.aPagarTotal)} b={brl(s.aPagarTotal)} forte />
 
-          <Secao>Resultado (DRE)</Secao>
+          <Secao>Fluxo de caixa</Secao>
           <Linha label="Receita" a={brl(f.receita)} b={brl(s.receita)} />
-          <Linha label="(−) Impostos" a={brl(f.impostos)} b={brl(s.impostos)} neg />
-          <Linha label="(−) Custo" a={brl(f.custoNeg)} b={brl(s.custoNeg)} neg />
+          <Linha label="(−) Impostos s/ venda" a={brl(f.impostos)} b={brl(s.impostos)} neg />
+          <Linha label="(−) Custo líquido" a={brl(f.custoNeg)} b={brl(s.custoNeg)} neg />
           <Linha label="Margem bruta" a={brl(f.margem)} b={brl(s.margem)} forte />
         </tbody>
       </table>
@@ -157,7 +157,7 @@ export default function Relatorio({ e, r }: { e: Entrada; r: Resultado }) {
       </p>
 
       <p className="mt-4 border-t border-teal-900/15 pt-2 text-[9.5px] text-stone-brand">
-        Resilcon Contabilidade Consultiva · para a Farma Campos · {data}. Simulação por unidade; IBS e CBS da compra não geram crédito.
+        Resilcon Contabilidade Consultiva · para a Farma Campos · {data}. Simulação por unidade; IBS e CBS da compra geram crédito.
       </p>
     </div>
   );

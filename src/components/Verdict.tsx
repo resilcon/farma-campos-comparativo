@@ -18,8 +18,8 @@ export default function Verdict({ r }: { r: Resultado }) {
   // partes da receita de 1 unidade (cortadas em 0 só para o desenho)
   const dados = (['fora', 'sp'] as const).map((k) => ({
     nome: CURTO[k],
-    custo: Math.max(0, r[k].custo),
-    impostos: Math.max(0, r[k].aPagarTotal),
+    custo: Math.max(0, -r[k].custoNeg),
+    impostos: Math.max(0, -r[k].impostos),
     margem: Math.max(0, r[k].margem),
   }));
 
@@ -55,7 +55,7 @@ export default function Verdict({ r }: { r: Resultado }) {
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-teal-200">{empate ? 'Diferença' : `A mais que ${CURTO[outro].toLowerCase()}`}</p>
+              <p className="text-[11px] text-teal-200">{empate ? 'Diferença' : `A mais que ${outro === 'sp' ? 'São Paulo' : 'fora do estado'}`}</p>
               <p className="font-display text-2xl font-semibold leading-tight text-fc-yellow">
                 {empate ? 'R$ 0,00' : <>+<AnimatedNumber value={r.vantagem} format={brl} /></>}
                 {!empate && <span className="ml-1.5 text-sm font-semibold text-teal-100">({pct(r.vantagemPct, 1)})</span>}

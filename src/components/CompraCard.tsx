@@ -71,30 +71,30 @@ export default function CompraCard({ origem, entrada, lado, vencedor, onChange, 
         <Linha {...d()}label="Preço de compra" campo={<NumField kind="brl" label={`Preço de compra, ${rotulo}`} value={entrada.preco} onChange={(n) => onChange({ preco: n })} />} valor={brl(entrada.preco)} forte />
         <Linha {...d()}label="ICMS" campo={<NumField kind="pct" label={`ICMS da compra, ${rotulo}`} value={entrada.icms} onChange={(n) => onChange({ icms: n })} />} valor={dec(lado.icmsCompra)} />
         <Linha {...d()}label="PIS/COFINS" campo={<NumField kind="pct" label={`PIS/COFINS da compra, ${rotulo}`} value={entrada.pisCofins} onChange={(n) => onChange({ pisCofins: n })} />} valor={dec(lado.pisCofinsCompra)} />
-        <Linha {...d()} label="IBS" campo={<NumField kind="pct" label={`IBS, ${rotulo}`} value={entrada.ibs} onChange={(n) => onChange({ ibs: n })} />} valor="—" />
-        <Linha {...d()} label="CBS" campo={<NumField kind="pct" label={`CBS, ${rotulo}`} value={entrada.cbs} onChange={(n) => onChange({ cbs: n })} />} valor="—" />
+        <Linha {...d()} label="IBS" campo={<NumField kind="pct" label={`IBS, ${rotulo}`} value={entrada.ibs} onChange={(n) => onChange({ ibs: n })} />} valor={lado.ibsCompra === 0 ? '—' : dec(lado.ibsCompra)} />
+        <Linha {...d()} label="CBS" campo={<NumField kind="pct" label={`CBS, ${rotulo}`} value={entrada.cbs} onChange={(n) => onChange({ cbs: n })} />} valor={lado.cbsCompra === 0 ? '—' : dec(lado.cbsCompra)} />
         <div className="mt-1 flex items-center justify-between rounded-lg bg-teal-50 px-2.5 py-1.5 shadow-[inset_0_0_0_1px_rgb(15_138_162/0.12)]">
-          <span className="text-[13px] font-bold text-teal-900">Custo</span>
+          <span className="text-[13px] font-bold text-teal-900">Custo líquido</span>
           <span className="font-display text-base font-semibold text-teal-900"><AnimatedNumber value={lado.custo} format={brl} /></span>
         </div>
-        <p className="mt-1 text-[11px] text-stone-brand">IBS e CBS da compra não geram crédito: não reduzem o custo.</p>
+        <p className="mt-1 text-[11px] text-stone-brand">ICMS, PIS/COFINS, IBS e CBS da compra viram crédito e reduzem o custo.</p>
 
         <Secao>Impostos a pagar</Secao>
         <Linha {...d()}label="ICMS (venda − compra)" valor={dec(lado.aPagarIcms)} />
         <Linha {...d()}label="PIS/COFINS (venda − compra)" valor={dec(lado.aPagarPisCofins)} />
-        <Linha {...d()} label="IBS da venda" valor={lado.aPagarIbs === 0 ? '—' : dec(lado.aPagarIbs)} />
-        <Linha {...d()} label="CBS da venda" valor={lado.aPagarCbs === 0 ? '—' : dec(lado.aPagarCbs)} />
+        <Linha {...d()} label="IBS (venda − compra)" valor={lado.aPagarIbs === 0 ? '—' : dec(lado.aPagarIbs)} />
+        <Linha {...d()} label="CBS (venda − compra)" valor={lado.aPagarCbs === 0 ? '—' : dec(lado.aPagarCbs)} />
         <Linha {...d()}label="Total" valor={brl(lado.aPagarTotal)} forte />
 
-        <Secao>Resultado (DRE)</Secao>
+        <Secao>Fluxo de caixa</Secao>
         <Linha {...d()}label="Receita" valor={brl(lado.receita)} />
-        <Linha {...d()}label="(−) Impostos" valor={brl(lado.impostos)} tom="neg" />
-        <Linha {...d()}label="(−) Custo" valor={brl(lado.custoNeg)} tom="neg" />
+        <Linha {...d()}label="(−) Impostos s/ venda" valor={brl(lado.impostos)} tom="neg" />
+        <Linha {...d()}label="(−) Custo líquido" valor={brl(lado.custoNeg)} tom="neg" />
 
         {/* barra: para onde vai cada real da receita */}
         <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-teal-50" aria-hidden>
-          <motion.i animate={{ width: parte(lado.custo) }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="block bg-teal-200" />
-          <motion.i animate={{ width: parte(lado.aPagarTotal) }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="block bg-coral-400" />
+          <motion.i animate={{ width: parte(-lado.custoNeg) }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="block bg-teal-200" />
+          <motion.i animate={{ width: parte(-lado.impostos) }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="block bg-coral-400" />
           <motion.i animate={{ width: parte(lado.margem) }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="block bg-teal-600" />
         </div>
         <div className="shimmer mt-2 flex items-center justify-between rounded-lg bg-gradient-to-r from-teal-900 to-teal-700 px-2.5 py-2 text-white shadow-[0_12px_24px_-10px_rgb(3_50_60/0.7)]">

@@ -11,7 +11,7 @@ export interface CompraEntrada {
   icms: number; // D6 / H6 (fração: 0,12 = 12%)
   pisCofins: number; // D7 / H7
   cbs: number; // D8 / H8
-  ibs: number; // não existe na planilha; tratado como o CBS (não gera crédito)
+  ibs: number; // não existe na planilha; tratado como o CBS (gera crédito)
 }
 
 /** Entradas da venda. */
@@ -33,20 +33,22 @@ export interface Entrada {
 
 export interface Lado {
   icmsCompra: number; // E6  = E5*D6
-  pisCofinsCompra: number; // E7  = E5*D7
-  custo: number; // E9  = E5-E6-E7  (o CBS da compra não gera crédito)
+  pisCofinsCompra: number; // E7  = (E5-E6)*D7
+  cbsCompra: number; // E8  = E5*D8
+  ibsCompra: number; // IBS% x preço de compra (tratado como o CBS)
+  custo: number; // E9  = E5-E6-E7-E8  (custo líquido, depois dos créditos)
   icmsVenda: number; // E13 = E12*ICMS venda
-  pisCofinsVenda: number; // E14 = E12*D14
+  pisCofinsVenda: number; // E14 = (E12-E13)*D14
   cbsVenda: number; // E15 = D15*E12
   ibsVenda: number; // IBS% x preço de venda
   aPagarIcms: number; // E18 = E13-E6
   aPagarPisCofins: number; // E19 = E14-E7
-  aPagarCbs: number; // E20 = E15
-  aPagarIbs: number; // igual ao CBS
+  aPagarCbs: number; // E20 = E15-E8
+  aPagarIbs: number; // igual ao CBS (venda - compra)
   aPagarTotal: number; // E21 = SUM(E18:E20) + IBS
   receita: number; // E24
-  impostos: number; // E25 = E21*-1
-  custoNeg: number; // E26 = E9*-1
+  impostos: number; // E25 = -(E13+E14+E15): impostos sobre a venda
+  custoNeg: number; // E26 = E5*-1: preço de compra
   margem: number; // E27 = SUM(E24:E26)
 }
 
@@ -92,29 +94,34 @@ export function limparLancamentos(e: Entrada): Entrada {
 }
 
 export function calcularLado(c: CompraEntrada, v: VendaEntrada): Lado {
+  // Compra: o PIS/COFINS incide sobre o preço sem o ICMS; CBS e IBS da compra geram crédito (E7, E8, E9)
   const icmsCompra = c.preco * c.icms;
-  const pisCofinsCompra = c.preco * c.pisCofins;
-  const custo = c.preco - icmsCompra - pisCofinsCompra;
+  const pisCofinsCompra = (c.preco - icmsCompra) * c.pisCofins;
+  const cbsCompra = c.preco * c.cbs;
+  const ibsCompra = c.preco * c.ibs;
+  const custo = c.preco - icmsCompra - pisCofinsCompra - cbsCompra - ibsCompra;
 
-  // Correção: a planilha usa 0,18 fixo (=E12*0,18); aqui vale o % editável (D13/H13).
+  // Venda: ICMS pelo % editável (E13); PIS/COFINS sobre o preço sem o ICMS (E14)
   const icmsVenda = v.preco * v.icms;
-  const pisCofinsVenda = v.preco * v.pisCofins;
+  const pisCofinsVenda = (v.preco - icmsVenda) * v.pisCofins;
   const cbsVenda = v.cbs * v.preco;
   const ibsVenda = v.ibs * v.preco;
 
+  // Impostos a pagar = imposto da venda - crédito da compra (E18:E21)
   const aPagarIcms = icmsVenda - icmsCompra;
   const aPagarPisCofins = pisCofinsVenda - pisCofinsCompra;
-  const aPagarCbs = cbsVenda;
-  const aPagarIbs = ibsVenda;
+  const aPagarCbs = cbsVenda - cbsCompra;
+  const aPagarIbs = ibsVenda - ibsCompra;
   const aPagarTotal = aPagarIcms + aPagarPisCofins + aPagarCbs + aPagarIbs;
 
+  // Fluxo de caixa (E24:E27): receita - impostos sobre a venda - preço de compra
   const receita = v.preco;
-  const impostos = -aPagarTotal;
-  const custoNeg = -custo;
+  const impostos = -(icmsVenda + pisCofinsVenda + cbsVenda + ibsVenda);
+  const custoNeg = -c.preco;
   const margem = receita + impostos + custoNeg;
 
   return {
-    icmsCompra, pisCofinsCompra, custo,
+    icmsCompra, pisCofinsCompra, cbsCompra, ibsCompra, custo,
     icmsVenda, pisCofinsVenda, cbsVenda, ibsVenda,
     aPagarIcms, aPagarPisCofins, aPagarCbs, aPagarIbs, aPagarTotal,
     receita, impostos, custoNeg, margem,

@@ -1,7 +1,7 @@
 # Farma Campos · Comparativo de Compras
 
 Painel da Resilcon Contabilidade Consultiva para a Farma Campos: compara **compra fora do estado** x **compra em São Paulo**
-(custo, impostos a pagar, DRE e melhor compra), reproduzindo a planilha `Comparativo de Compras.xlsx`.
+(custo, impostos a pagar, fluxo de caixa e melhor compra), reproduzindo a planilha corrigida de comparativo de compras.
 
 ```powershell
 npm install
@@ -12,10 +12,10 @@ npm run build
 
 ## Regras
 
-- Custo = preço de compra − ICMS − PIS/COFINS (o CBS da compra **não** gera crédito, como na planilha).
-- Impostos a pagar = imposto da venda − imposto da compra (ICMS e PIS/COFINS); CBS = CBS da venda.
-- Margem bruta = receita − impostos − custo. Melhor compra = maior margem; empate vai para São Paulo.
+- Compra: o PIS/COFINS incide sobre o preço sem o ICMS. Custo líquido = preço − ICMS − PIS/COFINS − CBS − IBS (todos viram crédito).
+- Venda: ICMS pelo percentual editável; PIS/COFINS sobre o preço sem o ICMS. Impostos a pagar = imposto da venda − crédito da compra.
+- Fluxo de caixa: margem bruta = receita − impostos sobre a venda − preço de compra. Melhor compra = maior margem; empate vai para São Paulo.
 - Produto **Medicamento** zera PIS/COFINS (compra e venda, nas duas colunas); **Perfumaria-Outros** volta a 9,25%. Os percentuais seguem editáveis.
-- Diferença em relação à planilha: o ICMS da venda usa o percentual editável (a planilha usava 0,18 fixo na fórmula).
+- O IBS não existe na planilha; é tratado como o CBS.
 
-Projeto independente do painel Metrô Farma. Sem publicação no GitHub até aprovação.
+Projeto independente do painel Metrô Farma.
