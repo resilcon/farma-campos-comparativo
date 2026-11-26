@@ -1,0 +1,125 @@
+@import "tailwindcss";
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-display: "Sora Variable", "Inter Variable", system-ui, sans-serif;
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-teal-50: #eef8fa;
+  --color-teal-100: #d3edf2;
+  --color-teal-200: #a8dbe5;
+  --color-teal-300: #6fc0d1;
+  --color-teal-400: #34a1b7;
+  --color-teal-500: #0f8aa2;
+  --color-teal-600: #077890;
+  --color-teal-700: #066276;
+  --color-teal-800: #054a58;
+  --color-teal-900: #03323c;
+  --color-teal-950: #021f26;
+
+  --color-coral-50: #fff1f0;
+  --color-coral-100: #fee0de;
+  --color-coral-200: #fcc2be;
+  --color-coral-300: #f99a93;
+  --color-coral-400: #f67c74;
+  --color-coral-500: #f25c54;
+  --color-coral-600: #de443c;
+  --color-coral-700: #b93129;
+
+  /* marca Farma Campos (logo do site) */
+  --color-fc-yellow: #ffdf1a;
+  --color-fc-red: #ff2a26;
+
+  --color-stone-brand: #6f6b69;
+  --color-ink: #17262b;
+  --color-paper: #f4f7f8;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+}
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+.num { font-variant-numeric: tabular-nums; }
+
+@layer components {
+.card {
+  background: #fff;
+  border-radius: 1.1rem;
+  border: 1px solid rgb(3 50 60 / 0.07);
+  box-shadow: 0 1px 2px rgb(3 50 60 / 0.04), 0 8px 30px -12px rgb(3 50 60 / 0.12);
+  transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s cubic-bezier(.22,1,.36,1), border-color .35s;
+}
+.lift:hover {
+  transform: translateY(-3px);
+  border-color: rgb(7 120 144 / 0.25);
+  box-shadow: 0 2px 4px rgb(3 50 60 / 0.05), 0 22px 44px -18px rgb(3 50 60 / 0.3);
+}
+
+/* campo editável (equivale às células azuis da planilha) */
+.field {
+  display: flex; align-items: center; gap: .25rem; height: 2rem; padding: 0 .55rem;
+  border-radius: .6rem; border: 1px solid var(--color-teal-200); background: var(--color-teal-50);
+  font-size: .8125rem; font-weight: 600; color: var(--color-teal-900);
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.field:hover { border-color: var(--color-teal-400); background: #fff; }
+.field:focus-within { border-color: var(--color-teal-500); background: #fff; box-shadow: 0 0 0 3px rgb(15 138 162 / .18); }
+.field input { width: 100%; min-width: 0; background: transparent; outline: none; text-align: right; font: inherit; }
+.field span { color: var(--color-teal-700); font-weight: 500; font-size: .75rem; }
+:focus-visible { outline: 2px solid var(--color-teal-500); outline-offset: 2px; border-radius: 6px; }
+.field input:focus-visible { outline: none; }
+.field-lg { height: 2.6rem; padding: 0 .75rem; border-radius: .75rem; border-color: var(--color-coral-200); background: #fff; font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; color: var(--color-teal-900); }
+.field-lg:hover { border-color: var(--color-coral-400); }
+.field-lg:focus-within { border-color: var(--color-coral-500); box-shadow: 0 0 0 3px rgb(242 92 84 / .2); }
+.field-lg span { font-size: .85rem; font-weight: 700; color: var(--color-coral-600); }
+}
+
+/* brilho ao mudar um valor */
+@keyframes flash { 0% { transform: scale(1); } 30% { transform: scale(1.12); text-shadow: 0 0 14px rgb(255 223 26 / .9); } 100% { transform: scale(1); text-shadow: 0 0 0 transparent; } }
+.flash { animation: flash .7s cubic-bezier(.22,1,.36,1); }
+
+/* linhas dos cartões entram em cascata */
+@keyframes row-in { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+.row-in { animation: row-in .5s cubic-bezier(.22,1,.36,1) both; }
+
+/* cartão vencedor respira */
+@keyframes glow { 0%,100% { box-shadow: 0 2px 4px rgb(3 50 60 / .05), 0 14px 34px -14px rgb(15 138 162 / .4); } 50% { box-shadow: 0 2px 4px rgb(3 50 60 / .05), 0 22px 52px -12px rgb(15 138 162 / .7), 0 0 0 4px rgb(15 138 162 / .12); } }
+.glow { animation: glow 3.2s ease-in-out infinite; }
+
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-8deg); } }
+.bob { animation: bob 2.4s ease-in-out infinite; }
+
+/* realce suave ao passar o mouse nas linhas */
+.linha { border-radius: .5rem; transition: background .25s, padding .25s; }
+.linha:hover { background: rgb(15 138 162 / .06); padding-inline: .4rem; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .6s cubic-bezier(.22,1,.36,1) both; }
+
+@keyframes sweep { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(260%) skewX(-20deg); } }
+.shimmer { position: relative; overflow: hidden; }
+.shimmer::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.22), transparent);
+  animation: sweep 5s ease-in-out infinite;
+}
+
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(255 223 26 / 0.55); } 70%,100% { box-shadow: 0 0 0 12px rgb(255 223 26 / 0); } }
+.pulse-ring { animation: pulse-ring 2.2s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise, .shimmer::after, .pulse-ring, .flash, .row-in, .glow, .bob { animation: none; }
+}
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: #fff; }
+  .relatorio { break-inside: avoid; }
+}
